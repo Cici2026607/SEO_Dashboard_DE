@@ -307,11 +307,14 @@ try:
         except Exception: df_geo = pd.DataFrame(columns=['Date', 'GEO_Sales'])
 
         # ==========================================
-        # ⭐ T-2 GA 数据延迟基准日逻辑
+        # ⭐ T-2 GA 数据延迟基准日 & T-1 GEO Superset 基准日
         # ==========================================
         real_today = datetime.now().date()
         data_date = real_today - timedelta(days=2)
         current_year, current_month = data_date.year, data_date.month
+
+        geo_data_date = real_today - timedelta(days=1)
+        geo_year, geo_month = geo_data_date.year, geo_data_date.month
 
         st.markdown(f"""
 <div class="welcome-banner">
@@ -371,6 +374,23 @@ try:
         lm_str = f"({lm_year}/{lm_month:02d}/01 - {lm_month:02d}/{lm_day:02d})"
         ly_str = f"({ly_year}/{current_month:02d}/01 - {current_month:02d}/{ly_day:02d})"
 
+        # GEO Superset 独立 T-1 日期范围（前一天）
+        geo_mtd_start = date(geo_year, geo_month, 1)
+        geo_lm_year = geo_year if geo_month > 1 else geo_year - 1
+        geo_lm_month = geo_month - 1 if geo_month > 1 else 12
+        geo_lm_day = min(geo_data_date.day, calendar.monthrange(geo_lm_year, geo_lm_month)[1])
+        geo_lm_start = date(geo_lm_year, geo_lm_month, 1)
+        geo_lm_end = date(geo_lm_year, geo_lm_month, geo_lm_day)
+
+        geo_ly_year = geo_year - 1
+        geo_ly_day = min(geo_data_date.day, calendar.monthrange(geo_ly_year, geo_month)[1])
+        geo_ly_start = date(geo_ly_year, geo_month, 1)
+        geo_ly_end = date(geo_ly_year, geo_month, geo_ly_day)
+
+        geo_curr_str = f"({geo_month:02d}/01 - {geo_month:02d}/{geo_data_date.day:02d})"
+        geo_lm_str = f"({geo_lm_year}/{geo_lm_month:02d}/01 - {geo_lm_month:02d}/{geo_lm_day:02d})"
+        geo_ly_str = f"({geo_ly_year}/{geo_month:02d}/01 - {geo_month:02d}/{geo_ly_day:02d})"
+
         def get_sum(possible_names, cols, is_currency=False):
             if isinstance(possible_names, str): possible_names = [possible_names]
             data = pd.DataFrame()
@@ -408,9 +428,10 @@ try:
         lm_traffic = get_sum(['seo流量'], lm_cols)
         ly_traffic = get_sum(['seo流量'], ly_cols)
 
-        mtd_geo_sales_superset = get_geo_superset_sum(mtd_start, data_date)
-        lm_geo_sales_superset = get_geo_superset_sum(lm_start, lm_end)
-        ly_geo_sales_superset = get_geo_superset_sum(ly_start, ly_end)
+        # GEO Superset 按 T-1（前一天）汇总
+        mtd_geo_sales_superset = get_geo_superset_sum(geo_mtd_start, geo_data_date)
+        lm_geo_sales_superset = get_geo_superset_sum(geo_lm_start, geo_lm_end)
+        ly_geo_sales_superset = get_geo_superset_sum(geo_ly_start, geo_ly_end)
 
         mtd_geo_sales_ga4 = get_sum(['aiassistant销售额'], mtd_cols, True)
         lm_geo_sales_ga4 = get_sum(['aiassistant销售额'], lm_cols, True)
@@ -469,7 +490,7 @@ try:
             st.markdown(f"""
 <div class="soft-card">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-robot" style="color:#8B5CF6; margin-right:8px;"></i> GEO Sales Progress (Superset Data)</div>
+<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-robot" style="color:#8B5CF6; margin-right:8px;"></i> GEO Sales Progress (Superset Data) <span class="compare-date-str">{geo_curr_str}</span></div>
 <div style="color: #8B5CF6; font-size: 14px; font-weight: 700;">Gap: $ {gap_geo_sales:,.2f}</div>
 </div>
 <div style="margin-bottom: 28px; display: flex; align-items: baseline;">
@@ -559,7 +580,7 @@ try:
 </div>
 """, unsafe_allow_html=True)
 
-        # --- MTD Monitoring: GEO 销售额 (superset / GA4) 和 GEO 流量 (GA4) ---
+        # --- MTD Monitoring: GEO 销售额 (superset 按 T-1，GA4 按 T-2) 和 GEO 流量 (GA4 按 T-2) ---
         mom_geo_sup_pct = ((mtd_geo_sales_superset - lm_geo_sales_superset) / lm_geo_sales_superset) * 100 if lm_geo_sales_superset > 0 else 0.0
         yoy_geo_sup_pct = ((mtd_geo_sales_superset - ly_geo_sales_superset) / ly_geo_sales_superset) * 100 if ly_geo_sales_superset > 0 else 0.0
         c4_m, bg4_m, arr4_m = get_trend_ui(mom_geo_sup_pct)
@@ -567,9 +588,9 @@ try:
 
         st.markdown(f"""
 <div class="soft-card" style="display: flex; justify-content: space-between; text-align: left; padding-bottom:30px;">
-<div style="flex: 1;"><p class="text-muted" style="font-size: 14px; margin-bottom: 8px;">GEO销售额 MTD（superset） <span class="compare-date-str">{curr_str}</span></p><h2 class="text-main" style="margin: 0; font-size: 32px;">$ {mtd_geo_sales_superset:,.2f}</h2></div>
-<div style="flex: 1; border-left: 2px solid #F0F1F6; padding-left: 30px;"><p class="text-muted" style="font-size: 14px; margin-bottom: 8px;">Last Month <span class="compare-date-str">{lm_str}</span></p><h2 class="text-main" style="margin: 0; font-size: 26px; margin-bottom: 12px;">$ {lm_geo_sales_superset:,.2f}</h2><span style="color: {c4_m}; font-weight: 600; background: {bg4_m}; padding: 4px 12px; border-radius: 8px; font-size: 13px;">{arr4_m} {abs(mom_geo_sup_pct):.1f}% MoM</span></div>
-<div style="flex: 1; border-left: 2px solid #F0F1F6; padding-left: 30px;"><p class="text-muted" style="font-size: 14px; margin-bottom: 8px;">Last Year <span class="compare-date-str">{ly_str}</span></p><h2 class="text-main" style="margin: 0; font-size: 26px; margin-bottom: 12px;">$ {ly_geo_sales_superset:,.2f}</h2><span style="color: {c4_y}; font-weight: 600; background: {bg4_y}; padding: 4px 12px; border-radius: 8px; font-size: 13px;">{arr4_y} {abs(yoy_geo_sup_pct):.1f}% YoY</span></div>
+<div style="flex: 1;"><p class="text-muted" style="font-size: 14px; margin-bottom: 8px;">GEO销售额 MTD（superset） <span class="compare-date-str">{geo_curr_str}</span></p><h2 class="text-main" style="margin: 0; font-size: 32px;">$ {mtd_geo_sales_superset:,.2f}</h2></div>
+<div style="flex: 1; border-left: 2px solid #F0F1F6; padding-left: 30px;"><p class="text-muted" style="font-size: 14px; margin-bottom: 8px;">Last Month <span class="compare-date-str">{geo_lm_str}</span></p><h2 class="text-main" style="margin: 0; font-size: 26px; margin-bottom: 12px;">$ {lm_geo_sales_superset:,.2f}</h2><span style="color: {c4_m}; font-weight: 600; background: {bg4_m}; padding: 4px 12px; border-radius: 8px; font-size: 13px;">{arr4_m} {abs(mom_geo_sup_pct):.1f}% MoM</span></div>
+<div style="flex: 1; border-left: 2px solid #F0F1F6; padding-left: 30px;"><p class="text-muted" style="font-size: 14px; margin-bottom: 8px;">Last Year <span class="compare-date-str">{geo_ly_str}</span></p><h2 class="text-main" style="margin: 0; font-size: 26px; margin-bottom: 12px;">$ {ly_geo_sales_superset:,.2f}</h2><span style="color: {c4_y}; font-weight: 600; background: {bg4_y}; padding: 4px 12px; border-radius: 8px; font-size: 13px;">{arr4_y} {abs(yoy_geo_sup_pct):.1f}% YoY</span></div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -713,6 +734,8 @@ try:
         # 4. 全局漏斗分析区间 (加入时间聚合引擎)
         # ==========================================
         valid_dates = list(date_mapping.values())
+        if df_geo is not None and not df_geo.empty:
+            valid_dates = valid_dates + df_geo['Date'].tolist()
         min_date = min(valid_dates) if valid_dates else date.today()
         max_date = max(valid_dates) if valid_dates else date.today()
 
