@@ -332,13 +332,13 @@ try:
                 load_geo_sales_data.clear()
                 st.rerun()
                 
-        # --- 11月份目标设定 ---
-        with col_target1: target_sales = st.number_input("🎯 DE Sales Target ($)", value=14000.0, step=500.0)
-        with col_target2: target_traffic = st.number_input("⚡ DE Traffic Target", value=22000.0, step=1000.0)
+        # --- 12月份目标设定 ---
+        with col_target1: target_sales = st.number_input("🎯 DE Sales Target ($)", value=13000.0, step=500.0)
+        with col_target2: target_traffic = st.number_input("⚡ DE Traffic Target", value=16000.0, step=1000.0)
 
         col_geo_pad, col_geo_target1, col_geo_target2 = st.columns([1.5, 2, 2])
-        with col_geo_target1: target_geo_sales = st.number_input("🤖 GEO Sales Target ($)", value=4000.0, step=200.0)
-        with col_geo_target2: target_geo_traffic = st.number_input("🚀 GEO Traffic Target", value=1000.0, step=100.0)
+        with col_geo_target1: target_geo_sales = st.number_input("🤖 GEO Sales Target ($)", value=7000.0, step=200.0)
+        with col_geo_target2: target_geo_traffic = st.number_input("🚀 GEO Traffic Target", value=1900.0, step=100.0)
                 
         # ==========================================
         # 2. 日期匹配与强力精准查表引擎
@@ -412,7 +412,7 @@ try:
                 if valid_cols:
                     vals = data[valid_cols].iloc[0].fillna('').astype(str).str.replace(',', '', regex=False)
                     if is_currency: vals = vals.str.replace('$', '', regex=False)
-                    return pd.to_numeric(vals, errors='coerce').fillna(0).sum()
+                    return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
             return 0.0
 
         def get_geo_superset_sum(start_d, end_d):
@@ -558,10 +558,9 @@ try:
             if c_clk not in df_gsc.columns: return 0.0
             mask = (df_gsc[date_col_gsc] >= start_d) & (df_gsc[date_col_gsc] <= end_d)
             sub_df = df_gsc[mask]
-            def clean_val(s):
-                if pd.isna(s): return 0
-                return pd.to_numeric(str(s).replace(',', '').replace('%', ''), errors='coerce')
-            return sub_df[c_clk].apply(clean_val).fillna(0).sum()
+            if sub_df.empty: return 0.0
+            vals = sub_df[c_clk].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
+            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
 
         mtd_gsc = get_gsc_period_sum(mtd_start, data_date)
         lm_gsc = get_gsc_period_sum(lm_start, lm_end)
@@ -659,7 +658,7 @@ try:
                 if df_t.empty: return []
                 df_t['m'] = pd.to_datetime(df_t[date_col_gsc]).dt.month
                 
-                grp = df_t.groupby('m')[c_tgt].apply(lambda x: x.apply(safe_clean).sum()).to_dict()
+                grp = df_t.groupby('m')[c_tgt].apply(lambda x: float(x.apply(safe_clean).sum())).to_dict()
                 for m, v in grp.items(): res_dict[str(m)] = v
             else:
                 data_match = pd.DataFrame()
@@ -837,7 +836,7 @@ try:
             if valid_br_cols:
                 br_vals = bounce_data[valid_br_cols].iloc[0].fillna('').astype(str).str.replace('%', '', regex=False)
                 br_series = pd.to_numeric(br_vals, errors='coerce').dropna()
-                if not br_series.empty: int_bounce_rate = br_series.mean()
+                if not br_series.empty: int_bounce_rate = float(br_series.mean())
 
         int_ga4_sales = get_sum(['ga4seo销售额'], filtered_cols_1, True)
         int_super_sales = get_sum(['supersetseo销售额'], filtered_cols_1, True)
@@ -861,7 +860,8 @@ try:
                     vals = data[valid_cols].iloc[0].replace(['None', 'nan', '', '#DIV/0!'], pd.NA).dropna()
                     if not vals.empty:
                         val = str(vals.iloc[-1]).replace(',', '').replace('$', '')
-                        return pd.to_numeric(val, errors='coerce')
+                        num = pd.to_numeric(val, errors='coerce')
+                        return 0 if pd.isna(num) else float(num)
             return 0
             
         google_index = get_latest('收录', filtered_cols_1)
@@ -879,7 +879,7 @@ try:
             if valid_br_cols_c:
                 br_vals_c = bounce_data[valid_br_cols_c].iloc[0].fillna('').astype(str).str.replace('%', '', regex=False)
                 br_series_c = pd.to_numeric(br_vals_c, errors='coerce').dropna()
-                if not br_series_c.empty: comp_bounce_rate = br_series_c.mean()
+                if not br_series_c.empty: comp_bounce_rate = float(br_series_c.mean())
 
         comp_ga4_sales = get_sum(['ga4seo销售额'], filtered_cols_2, True) if filtered_cols_2 else 0
         comp_super_sales = get_sum(['supersetseo销售额'], filtered_cols_2, True) if filtered_cols_2 else 0
@@ -942,10 +942,8 @@ try:
                             c_clk = c
                             break
                 if c_clk not in df_source.columns: return 0.0
-                def clean_val_local(s):
-                    if pd.isna(s): return 0
-                    return pd.to_numeric(str(s).replace(',', '').replace('%', ''), errors='coerce')
-                return df_source[c_clk].apply(clean_val_local).fillna(0).sum()
+                vals = df_source[c_clk].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
+                return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
 
             gsc_html = ""
             gsc_html += '<div class="soft-card">\n'
@@ -980,12 +978,12 @@ try:
                         c_clean = str(c).replace(' ', '').replace('（', '(').replace('）', ')').lower()
                         if f"{k_clean}_展示" in c_clean or f"{k_clean}_impressions" in c_clean or k_clean == c_clean:
                             vals = df_source[c].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
-                            return pd.to_numeric(vals, errors='coerce').fillna(0).sum()
+                            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
                     for c in df_source.columns:
                         c_clean = str(c).replace(' ', '').replace('（', '(').replace('）', ')').lower()
                         if k_clean in c_clean:
                             vals = df_source[c].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
-                            return pd.to_numeric(vals, errors='coerce').fillna(0).sum()
+                            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
                 return 0.0
 
             ai_perf_html = ""
