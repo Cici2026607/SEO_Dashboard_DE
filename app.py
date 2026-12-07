@@ -332,13 +332,13 @@ try:
                 load_geo_sales_data.clear()
                 st.rerun()
                 
-        # --- 11月份目标设定 ---
-        with col_target1: target_sales = st.number_input("🎯 DE Sales Target ($)", value=14000.0, step=500.0)
-        with col_target2: target_traffic = st.number_input("⚡ DE Traffic Target", value=22000.0, step=1000.0)
+        # --- 12月份目标设定 ---
+        with col_target1: target_sales = st.number_input("🎯 DE Sales Target ($)", value=13000.0, step=500.0)
+        with col_target2: target_traffic = st.number_input("⚡ DE Traffic Target", value=16000.0, step=1000.0)
 
         col_geo_pad, col_geo_target1, col_geo_target2 = st.columns([1.5, 2, 2])
-        with col_geo_target1: target_geo_sales = st.number_input("🤖 GEO Sales Target ($)", value=4000.0, step=200.0)
-        with col_geo_target2: target_geo_traffic = st.number_input("🚀 GEO Traffic Target", value=1000.0, step=100.0)
+        with col_geo_target1: target_geo_sales = st.number_input("🤖 GEO Sales Target ($)", value=7000.0, step=200.0)
+        with col_geo_target2: target_geo_traffic = st.number_input("🚀 GEO Traffic Target", value=1900.0, step=100.0)
                 
         # ==========================================
         # 2. 日期匹配与强力精准查表引擎
