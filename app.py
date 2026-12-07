@@ -557,11 +557,10 @@ try:
                         break
             if c_clk not in df_gsc.columns: return 0.0
             mask = (df_gsc[date_col_gsc] >= start_d) & (df_gsc[date_col_gsc] <= end_d)
-            sub_df = df_gsc[mask]
-            def clean_val(s):
-                if pd.isna(s): return 0
-                return pd.to_numeric(str(s).replace(',', '').replace('%', ''), errors='coerce')
-            return sub_df[c_clk].apply(clean_val).fillna(0).sum()
+            ssub_df = df_gsc[mask]
+            if sub_df.empty: return 0.0
+            vals = sub_df[c_clk].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
+            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
 
         mtd_gsc = get_gsc_period_sum(mtd_start, data_date)
         lm_gsc = get_gsc_period_sum(lm_start, lm_end)
