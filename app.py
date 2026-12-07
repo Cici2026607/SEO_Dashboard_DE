@@ -332,13 +332,13 @@ try:
                 load_geo_sales_data.clear()
                 st.rerun()
                 
-        # --- 12月份目标设定 ---
-        with col_target1: target_sales = st.number_input("🎯 DE Sales Target ($)", value=13000.0, step=500.0)
-        with col_target2: target_traffic = st.number_input("⚡ DE Traffic Target", value=16000.0, step=1000.0)
+        # --- 11月份目标设定 ---
+        with col_target1: target_sales = st.number_input("🎯 DE Sales Target ($)", value=14000.0, step=500.0)
+        with col_target2: target_traffic = st.number_input("⚡ DE Traffic Target", value=22000.0, step=1000.0)
 
         col_geo_pad, col_geo_target1, col_geo_target2 = st.columns([1.5, 2, 2])
-        with col_geo_target1: target_geo_sales = st.number_input("🤖 GEO Sales Target ($)", value=7000.0, step=200.0)
-        with col_geo_target2: target_geo_traffic = st.number_input("🚀 GEO Traffic Target", value=1900.0, step=100.0)
+        with col_geo_target1: target_geo_sales = st.number_input("🤖 GEO Sales Target ($)", value=4000.0, step=200.0)
+        with col_geo_target2: target_geo_traffic = st.number_input("🚀 GEO Traffic Target", value=1000.0, step=100.0)
                 
         # ==========================================
         # 2. 日期匹配与强力精准查表引擎
@@ -557,10 +557,11 @@ try:
                         break
             if c_clk not in df_gsc.columns: return 0.0
             mask = (df_gsc[date_col_gsc] >= start_d) & (df_gsc[date_col_gsc] <= end_d)
-            ssub_df = df_gsc[mask]
-            if sub_df.empty: return 0.0
-            vals = sub_df[c_clk].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
-            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
+            sub_df = df_gsc[mask]
+            def clean_val(s):
+                if pd.isna(s): return 0
+                return pd.to_numeric(str(s).replace(',', '').replace('%', ''), errors='coerce')
+            return sub_df[c_clk].apply(clean_val).fillna(0).sum()
 
         mtd_gsc = get_gsc_period_sum(mtd_start, data_date)
         lm_gsc = get_gsc_period_sum(lm_start, lm_end)
