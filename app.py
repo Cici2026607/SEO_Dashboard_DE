@@ -965,25 +965,40 @@ try:
 
         if date_col_ai and not df_ai_1.empty:
             ai_metrics_cards = [
-                ("AI Performance（GSC）", ['aiperformance(gsc)', 'aiperformance(总)', 'aiperformance'], '#8B5CF6'),
-                ("AI Performance（非Blog）", ['aiperformance(非blog)'], '#42D2E6'),
-                ("AI Performance（Blog）", ['aiperformance(blog)'], '#FF6475')
+                ("AI Performance（GSC）展示", ['aiperformance(gsc)', 'aiperformance(总)', 'aiperformance'], 'imp', '#8B5CF6'),
+                ("AI Performance（非Blog）展示", ['aiperformance(非blog)'], 'imp', '#42D2E6'),
+                ("AI Performance（Blog）展示", ['aiperformance(blog)'], 'imp', '#FF6475'),
+                ("AI Performance（GSC）点击", ['aiperformance(gsc)', 'aiperformance(总)', 'aiperformance'], 'clk', '#FFB000'),
+                ("AI Performance（非Blog）点击", ['aiperformance(非blog)'], 'clk', '#10B981'),
+                ("AI Performance（Blog）点击", ['aiperformance(blog)'], 'clk', '#2D235C')
             ]
 
-            def get_ai_perf_sum_local(df_source, target_keys):
+            def get_ai_perf_sum_local(df_source, target_keys, metric_type='imp'):
                 if df_source is None or df_source.empty: return 0.0
+                suffixes = ['展示', 'impression', '曝光'] if metric_type == 'imp' else ['点击', 'click']
+                def sum_col(col_name):
+                    col_data = df_source[col_name]
+                    if isinstance(col_data, pd.DataFrame): col_data = col_data.iloc[:, 0]
+                    vals = col_data.fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
+                    return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
+                # 第一轮：精准匹配「前缀_指标类型」
                 for k in target_keys:
                     k_clean = str(k).replace(' ', '').replace('（', '(').replace('）', ')').lower()
                     for c in df_source.columns:
                         c_clean = str(c).replace(' ', '').replace('（', '(').replace('）', ')').lower()
-                        if f"{k_clean}_展示" in c_clean or f"{k_clean}_impressions" in c_clean or k_clean == c_clean:
-                            vals = df_source[c].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
-                            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
+                        if c_clean.startswith(f"{k_clean}_"):
+                            sub_part = c_clean.split('_', 1)[1]
+                            if any(s in sub_part for s in suffixes):
+                                return sum_col(c)
+                # 第二轮：宽松兜底匹配（避免展示与点击互相串行）
+                for k in target_keys:
+                    k_clean = str(k).replace(' ', '').replace('（', '(').replace('）', ')').lower()
                     for c in df_source.columns:
                         c_clean = str(c).replace(' ', '').replace('（', '(').replace('）', ')').lower()
                         if k_clean in c_clean:
-                            vals = df_source[c].fillna('').astype(str).str.replace(',', '', regex=False).str.replace('%', '', regex=False)
-                            return float(pd.to_numeric(vals, errors='coerce').fillna(0).sum())
+                            is_clk_col = ('点击' in c_clean or 'click' in c_clean)
+                            if (metric_type == 'clk' and is_clk_col) or (metric_type == 'imp' and not is_clk_col):
+                                return sum_col(c)
                 return 0.0
 
             ai_perf_html = ""
@@ -991,10 +1006,10 @@ try:
             ai_perf_html += '<h4 class="text-main" style="margin-top: 0; margin-bottom: 24px; display: flex; align-items: center; font-size:18px;"><div class="icon-small bg-purple flex-center" style="justify-content:center;"><i class="fa-solid fa-microchip"></i></div> AI Performance Breakdown (Selected Interval)</h4>\n'
             ai_perf_html += '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">\n'
 
-            for m_name, target_keys, c_hex in ai_metrics_cards:
-                v1_ai = get_ai_perf_sum_local(df_ai_1, target_keys)
-                v2_ai = get_ai_perf_sum_local(df_ai_2, target_keys) if enable_compare else 0
-                ai_perf_html += f'<div class="inner-box box-light">\n'
+            for m_name, target_keys, m_type, c_hex in ai_metrics_cards:
+                v1_ai = get_ai_perf_sum_local(df_ai_1, target_keys, m_type)
+                v2_ai = get_ai_perf_sum_local(df_ai_2, target_keys, m_type) if enable_compare else 0
+                ai_perf_html += f'<div class="inner-box box-light" style="margin-right: 0;">\n'
                 ai_perf_html += f'<p class="box-label text-muted" style="margin-bottom:8px;"><i class="fa-solid fa-circle" style="color:{c_hex}; font-size:8px; margin-right:8px;"></i> {m_name}</p>\n'
                 ai_perf_html += f'<p class="box-value-dark" style="margin: 0; font-size: 28px;">{v1_ai:,.0f}</p>\n'
                 ai_perf_html += f'{format_cmp(v1_ai, v2_ai)}\n'
