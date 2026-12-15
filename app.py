@@ -690,6 +690,43 @@ try:
             else:
                 return final_vals[:last_valid_month]
 
+        def get_geo_superset_yoy_data(target_year):
+            res_dict = {str(m): 0.0 for m in range(1, 13)}
+            last_valid_month = 12
+            if target_year == geo_year:
+                last_valid_month = geo_month - 1 if geo_month > 1 else 1
+
+            if df_geo is not None and not df_geo.empty:
+                df_t = df_geo[pd.to_datetime(df_geo['Date']).dt.year == target_year].copy()
+                if not df_t.empty:
+                    df_t['m'] = pd.to_datetime(df_t['Date']).dt.month
+                    grp = df_t.groupby('m')['GEO_Sales'].sum().to_dict()
+                    for m, v in grp.items():
+                        res_dict[str(int(m))] = float(v)
+
+            if target_year == 2026:
+                geo_superset_2026_hist = {
+                    1: 34.65, 2: 322.59, 3: 527.85, 4: 960.31, 5: 1008.29,
+                    6: 923.72, 7: 1899.73, 8: 1369.87, 9: 1701.57, 10: 2475.91
+                }
+                for m, val in geo_superset_2026_hist.items():
+                    if res_dict[str(m)] == 0.0:
+                        res_dict[str(m)] = val
+
+            final_vals = [res_dict[str(m)] for m in range(1, 13)]
+            if all(v == 0 or pd.isna(v) for v in final_vals):
+                return []
+
+            if target_year < geo_year:
+                last_m_idx = 12
+                for i in range(11, -1, -1):
+                    if final_vals[i] is not None and final_vals[i] != 0:
+                        last_m_idx = i + 1
+                        break
+                return final_vals[:last_m_idx]
+            else:
+                return final_vals[:last_valid_month]
+
         col_yoy_1, col_yoy_2 = st.columns(2)
         month_labels = [f"{m}月" for m in range(1, 13)]
         layout_yoy = dict(font=dict(family="Poppins", color="#8E8CA7"), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', margin=dict(l=0, r=0, t=10, b=10), height=250, legend=dict(orientation="h", y=1.15, x=0.5, xanchor="center", itemwidth=50))
@@ -708,8 +745,8 @@ try:
                     fy.update_layout(**layout_yoy); fy.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fy.update_yaxes(showgrid=True, gridcolor='#F0F1F6')
                     st.plotly_chart(fy, use_container_width=True)
         with col_yoy_2:
-            st.markdown('<div class="soft-card" style="padding:16px 24px; margin-bottom:16px; border-radius:16px;"><div class="flex-center"><div class="icon-small bg-gray flex-center" style="margin-bottom:0;"><i class="fa-solid fa-robot"></i></div><span class="text-main" style="font-weight:700;">AI Assistant 数据月度对比</span></div></div>', unsafe_allow_html=True)
-            a_tbs = st.tabs(['AI 贡献销售额月度对比', 'AI 来源流量月度对比'])
+            st.markdown('<div class="soft-card" style="padding:16px 24px; margin-bottom:16px; border-radius:16px;"><div class="flex-center"><div class="icon-small bg-gray flex-center" style="margin-bottom:0;"><i class="fa-solid fa-robot"></i></div><span class="text-main" style="font-weight:700;">GEO数据月度对比</span></div></div>', unsafe_allow_html=True)
+            a_tbs = st.tabs(['GEO销售额（GA4）月度对比', 'GEO销售额（Superset）', 'GEO流量（GA4）月度对比'])
             with a_tbs[0]:
                 v25 = get_yoy_data('aiassistant销售额', 2025, False)
                 v26 = get_yoy_data('aiassistant销售额', 2026, False)
@@ -719,6 +756,14 @@ try:
                 fa1.update_layout(**layout_yoy); fa1.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fa1.update_yaxes(showgrid=True, gridcolor='#F0F1F6', tickprefix="$")
                 st.plotly_chart(fa1, use_container_width=True)
             with a_tbs[1]:
+                v25 = get_geo_superset_yoy_data(2025)
+                v26 = get_geo_superset_yoy_data(2026)
+                fa_sup = go.Figure()
+                if v25: fa_sup.add_trace(go.Scatter(x=month_labels[:len(v25)], y=v25, mode='lines+markers', name='2025年', line=dict(color='#F59E0B', width=3, shape='spline'), marker=dict(size=10, color='#F59E0B', line=dict(width=2, color='white'))))
+                if v26: fa_sup.add_trace(go.Scatter(x=month_labels[:len(v26)], y=v26, mode='lines+markers', name='2026年', line=dict(color='#3B82F6', width=3, shape='spline'), marker=dict(size=10, color='#3B82F6', line=dict(width=2, color='white')), fill='tozeroy', fillcolor=hex_to_rgba('#3B82F6', 0.1)))
+                fa_sup.update_layout(**layout_yoy); fa_sup.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fa_sup.update_yaxes(showgrid=True, gridcolor='#F0F1F6', tickprefix="$")
+                st.plotly_chart(fa_sup, use_container_width=True)
+            with a_tbs[2]:
                 v25 = get_yoy_data('aiassistant流量', 2025, False)
                 v26 = get_yoy_data('aiassistant流量', 2026, False)
                 fa2 = go.Figure()
