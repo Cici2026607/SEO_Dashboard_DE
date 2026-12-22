@@ -55,8 +55,8 @@ st.markdown("""
     .welcome-banner p { color: rgba(255,255,255,0.9) !important; font-size: 16px; margin: 0; }
     
     .progress-track { background-color: #F0F1F6; border-radius: 999px; height: 18px; width: 100%; position: relative; }
-    .progress-fill-red { background: linear-gradient(90deg, #FF8491 0%, #FF6475 100%); height: 100%; border-radius: 999px; transition: width 0.8s ease; box-shadow: 0 6px 16px -4px rgba(255, 100, 117, 0.6); }
-    .progress-fill-blue { background: linear-gradient(90deg, #6BE1F0 0%, #42D2E6 100%); height: 100%; border-radius: 999px; transition: width 0.8s ease; box-shadow: 0 6px 16px -4px rgba(66, 210, 230, 0.6); }
+    .progress-fill-red { background: linear-gradient(90deg, #FF8491 0%, #FF6475 100%); height: 100%; border-radius: 999px; transition: width 0.8s ease; box-shadow: 0 6px 16px -4px rgba(255, 100, 117, 0.6); max-width: 100%; }
+    .progress-fill-blue { background: linear-gradient(90deg, #6BE1F0 0%, #42D2E6 100%); height: 100%; border-radius: 999px; transition: width 0.8s ease; box-shadow: 0 6px 16px -4px rgba(66, 210, 230, 0.6); max-width: 100%; }
     .rocket-icon { position: absolute; right: -12px; top: -6px; font-size: 22px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); }
     
     .icon-square { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; margin-right: 16px; font-size: 22px; }
@@ -516,68 +516,6 @@ try:
 <div style="text-align: right; margin-top: 16px;"><span style="color: #10B981; font-weight: 800; font-size: 18px;">{prog_geo_traffic*100:.1f}%</span></div>
 </div>
 """, unsafe_allow_html=True)
-            st.markdown(f"""
-<div class="soft-card">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-sack-dollar" style="color:#FF6475; margin-right:8px;"></i> Sales Progress (GA4 Data)</div>
-<div style="color: #FF6475; font-size: 14px; font-weight: 700;">Gap: $ {gap_sales:,.2f}</div>
-</div>
-<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
-<span class="text-main" style="font-size: 38px; font-weight: 700;">$ {mtd_sales:,.2f}</span>
-<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ $ {target_sales:,.2f}</span>
-</div>
-<div class="progress-track"><div class="progress-fill-red" style="width: {prog_sales*100}%;"></div><span class="rocket-icon">🎯</span></div>
-<div style="text-align: right; margin-top: 16px;"><span style="color: #FF6475; font-weight: 800; font-size: 18px;">{prog_sales*100:.1f}%</span></div>
-</div>
-""", unsafe_allow_html=True)
-        with col2:
-            st.markdown(f"""
-<div class="soft-card">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-users" style="color:#42D2E6; margin-right:8px;"></i> Traffic Progress</div>
-<div style="color: #42D2E6; font-size: 14px; font-weight: 700;">Gap: {gap_traffic:,.0f}</div>
-</div>
-<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
-<span class="text-main" style="font-size: 38px; font-weight: 700;">{mtd_traffic:,.0f}</span>
-<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ {target_traffic:,.0f}</span>
-</div>
-<div class="progress-track"><div class="progress-fill-blue" style="width: {prog_traffic*100}%;"></div><span class="rocket-icon">⚡</span></div>
-<div style="text-align: right; margin-top: 16px;"><span style="color: #42D2E6; font-weight: 800; font-size: 18px;">{prog_traffic*100:.1f}%</span></div>
-</div>
-""", unsafe_allow_html=True)
-
-        # --- GEO 销售额和流量完成情况 ---
-        col_g1, col_g2 = st.columns(2)
-        with col_g1:
-            st.markdown(f"""
-<div class="soft-card">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-robot" style="color:#8B5CF6; margin-right:8px;"></i> GEO Sales Progress (Superset Data) <span class="compare-date-str">{geo_curr_str}</span></div>
-<div style="color: #8B5CF6; font-size: 14px; font-weight: 700;">Gap: $ {gap_geo_sales:,.2f}</div>
-</div>
-<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
-<span class="text-main" style="font-size: 38px; font-weight: 700;">$ {mtd_geo_sales_superset:,.2f}</span>
-<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ $ {target_geo_sales:,.2f}</span>
-</div>
-<div class="progress-track"><div class="progress-fill-red" style="width: {prog_geo_sales*100}%; background: linear-gradient(90deg, #A78BFA 0%, #8B5CF6 100%); box-shadow: 0 6px 16px -4px rgba(139, 92, 246, 0.6);"></div><span class="rocket-icon">🤖</span></div>
-<div style="text-align: right; margin-top: 16px;"><span style="color: #8B5CF6; font-weight: 800; font-size: 18px;">{prog_geo_sales*100:.1f}%</span></div>
-</div>
-""", unsafe_allow_html=True)
-        with col_g2:
-            st.markdown(f"""
-<div class="soft-card">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-bolt" style="color:#10B981; margin-right:8px;"></i> GEO Traffic Progress (GA4 Data)</div>
-<div style="color: #10B981; font-size: 14px; font-weight: 700;">Gap: {gap_geo_traffic:,.0f}</div>
-</div>
-<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
-<span class="text-main" style="font-size: 38px; font-weight: 700;">{mtd_geo_traffic:,.0f}</span>
-<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ {target_geo_traffic:,.0f}</span>
-</div>
-<div class="progress-track"><div class="progress-fill-blue" style="width: {prog_geo_traffic*100}%; background: linear-gradient(90deg, #34D399 0%, #10B981 100%); box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.6);"></div><span class="rocket-icon">🚀</span></div>
-<div style="text-align: right; margin-top: 16px;"><span style="color: #10B981; font-weight: 800; font-size: 18px;">{prog_geo_traffic*100:.1f}%</span></div>
-</div>
-""", unsafe_allow_html=True)
 
         st.markdown('<div class="flex-center" style="margin:30px 0 20px 0;"><div class="icon-square bg-purple"><i class="fa-solid fa-chart-simple"></i></div><h3 class="text-main" style="margin:0; font-size:22px;">MTD Monitoring</h3></div>', unsafe_allow_html=True)
         def get_trend_ui(pct): return ("#FF6475" if pct < 0 else "#22C55E", "#FFF0F2" if pct < 0 else "#F0FDF4", "↓" if pct < 0 else "↑")
@@ -687,7 +625,7 @@ try:
         # ⭐ Annual Trends (YoY Overview)
         # ==========================================
         st.markdown('<div class="flex-center" style="margin-bottom:6px;"><div class="icon-square bg-blue"><i class="fa-solid fa-chart-line"></i></div><h3 class="text-main" style="margin:0; font-size:22px;">Annual Trends (YoY Overview)</h3></div>', unsafe_allow_html=True)
-        st.caption("Auto-aggregated monthly trends comparing 2026 vs 2025 across all available data.")
+        st.caption("Auto-aggregated monthly trends comparing 2026 vs 2025 across all available data (dashed hollow dot = current month MTD).")
         
         def hex_to_rgba(hex_color, alpha=0.1):
             hex_color = hex_color.lstrip('#')
@@ -696,9 +634,7 @@ try:
             
         def get_yoy_data(key_words, target_year, is_gsc=False):
             res_dict = {str(m): 0.0 for m in range(1, 13)}
-            last_valid_month = 12
-            if target_year == current_year:
-                last_valid_month = current_month - 1 if current_month > 1 else 1
+            mtd_max_dt = None
 
             def safe_clean(x):
                 if pd.isna(x) or str(x).strip() == '' or str(x).strip().lower() == 'nan': return 0.0
@@ -706,7 +642,7 @@ try:
                 return 0.0 if pd.isna(v) else float(v)
 
             if is_gsc:
-                if df_gsc is None or df_gsc.empty or not date_col_gsc: return []
+                if df_gsc is None or df_gsc.empty or not date_col_gsc: return [], None, None, ""
                 c_tgt = ""
                 for c in df_gsc.columns:
                     c_clean = str(c).replace(' ', '').replace('（', '(').replace('）', ')').lower()
@@ -714,14 +650,18 @@ try:
                     if kw_clean in c_clean and '点击' in c_clean:
                         c_tgt = c
                         break
-                if not c_tgt: return []
+                if not c_tgt: return [], None, None, ""
                 
                 df_t = df_gsc[pd.to_datetime(df_gsc[date_col_gsc]).dt.year == target_year].copy()
-                if df_t.empty: return []
+                if df_t.empty: return [], None, None, ""
                 df_t['m'] = pd.to_datetime(df_t[date_col_gsc]).dt.month
                 
                 grp = df_t.groupby('m')[c_tgt].apply(lambda x: float(x.apply(safe_clean).sum())).to_dict()
                 for m, v in grp.items(): res_dict[str(m)] = v
+                if target_year == current_year:
+                    df_curr_m = df_t[df_t['m'] == current_month]
+                    if not df_curr_m.empty:
+                        mtd_max_dt = df_curr_m[date_col_gsc].max()
             else:
                 data_match = pd.DataFrame()
                 for kw in str(key_words).split('|'):
@@ -730,14 +670,18 @@ try:
                     if not matched.empty:
                         data_match = matched
                         break
-                if data_match.empty: return []
+                if data_match.empty: return [], None, None, ""
                 
                 for c, dt in date_mapping.items():
                     if dt.year == target_year and c in data_match.columns:
-                        res_dict[str(dt.month)] += safe_clean(data_match[c].iloc[0])
+                        val = safe_clean(data_match[c].iloc[0])
+                        res_dict[str(dt.month)] += val
+                        if target_year == current_year and dt.month == current_month and val > 0:
+                            if mtd_max_dt is None or dt > mtd_max_dt:
+                                mtd_max_dt = dt
                         
             final_vals = [res_dict[str(m)] for m in range(1, 13)]
-            if all(v == 0 or pd.isna(v) for v in final_vals): return []
+            if all(v == 0 or pd.isna(v) for v in final_vals): return [], None, None, ""
             
             if is_gsc and target_year == 2025:
                 final_vals = [None, None, None, None] + final_vals[4:]
@@ -748,15 +692,23 @@ try:
                     if final_vals[i] is not None and final_vals[i] != 0:
                         last_m_idx = i + 1
                         break
-                return final_vals[:last_m_idx]
+                return final_vals[:last_m_idx], None, None, ""
+            elif target_year == current_year:
+                is_month_done = (data_date.day == calendar.monthrange(current_year, current_month)[1])
+                if is_month_done:
+                    return final_vals[:current_month], None, None, ""
+                solid_vals = final_vals[:current_month - 1] if current_month > 1 else []
+                curr_val = final_vals[current_month - 1]
+                if curr_val is not None and curr_val > 0:
+                    end_dt = mtd_max_dt if mtd_max_dt else data_date
+                    return solid_vals, curr_val, current_month, end_dt.strftime('%m/%d')
+                return solid_vals, None, None, ""
             else:
-                return final_vals[:last_valid_month]
+                return [], None, None, ""
 
         def get_geo_superset_yoy_data(target_year):
             res_dict = {str(m): 0.0 for m in range(1, 13)}
-            last_valid_month = 12
-            if target_year == geo_year:
-                last_valid_month = geo_month - 1 if geo_month > 1 else 1
+            mtd_max_dt = None
 
             if df_geo is not None and not df_geo.empty:
                 df_t = df_geo[pd.to_datetime(df_geo['Date']).dt.year == target_year].copy()
@@ -765,6 +717,10 @@ try:
                     grp = df_t.groupby('m')['GEO_Sales'].sum().to_dict()
                     for m, v in grp.items():
                         res_dict[str(int(m))] = float(v)
+                    if target_year == geo_year:
+                        df_curr_m = df_t[df_t['m'] == geo_month]
+                        if not df_curr_m.empty:
+                            mtd_max_dt = df_curr_m['Date'].max()
 
             if target_year == 2026:
                 geo_superset_2026_hist = {
@@ -777,7 +733,7 @@ try:
 
             final_vals = [res_dict[str(m)] for m in range(1, 13)]
             if all(v == 0 or pd.isna(v) for v in final_vals):
-                return []
+                return [], None, None, ""
 
             if target_year < geo_year:
                 last_m_idx = 12
@@ -785,13 +741,57 @@ try:
                     if final_vals[i] is not None and final_vals[i] != 0:
                         last_m_idx = i + 1
                         break
-                return final_vals[:last_m_idx]
+                return final_vals[:last_m_idx], None, None, ""
+            elif target_year == geo_year:
+                is_month_done = (geo_data_date.day == calendar.monthrange(geo_year, geo_month)[1])
+                if is_month_done:
+                    return final_vals[:geo_month], None, None, ""
+                solid_vals = final_vals[:geo_month - 1] if geo_month > 1 else []
+                curr_val = final_vals[geo_month - 1]
+                if curr_val is not None and curr_val > 0:
+                    end_dt = mtd_max_dt if mtd_max_dt else geo_data_date
+                    return solid_vals, curr_val, geo_month, end_dt.strftime('%m/%d')
+                return solid_vals, None, None, ""
             else:
-                return final_vals[:last_valid_month]
+                return [], None, None, ""
 
-        col_yoy_1, col_yoy_2 = st.columns(2)
         month_labels = [f"{m}月" for m in range(1, 13)]
         layout_yoy = dict(font=dict(family="Poppins", color="#8E8CA7"), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', margin=dict(l=0, r=0, t=10, b=10), height=250, legend=dict(orientation="h", y=1.15, x=0.5, xanchor="center", itemwidth=50))
+
+        def add_yoy_traces(fig, v25, v26_solid, v26_mtd, mtd_m, is_currency=False, mtd_end_str=""):
+            if v25:
+                fig.add_trace(go.Scatter(
+                    x=month_labels[:len(v25)], y=v25, mode='lines+markers', name='2025年',
+                    line=dict(color='#F59E0B', width=3, shape='spline'),
+                    marker=dict(size=10, color='#F59E0B', line=dict(width=2, color='white'))
+                ))
+            if v26_solid:
+                fig.add_trace(go.Scatter(
+                    x=month_labels[:len(v26_solid)], y=v26_solid, mode='lines+markers', name='2026年',
+                    line=dict(color='#3B82F6', width=3, shape='spline'),
+                    marker=dict(size=10, color='#3B82F6', line=dict(width=2, color='white')),
+                    fill='tozeroy', fillcolor=hex_to_rgba('#3B82F6', 0.1)
+                ))
+            if v26_mtd is not None and mtd_m is not None:
+                mtd_label = month_labels[mtd_m - 1]
+                if mtd_m > 1 and v26_solid and len(v26_solid) >= mtd_m - 1 and v26_solid[mtd_m - 2] is not None:
+                    fig.add_trace(go.Scatter(
+                        x=[month_labels[mtd_m - 2], mtd_label],
+                        y=[v26_solid[mtd_m - 2], v26_mtd],
+                        mode='lines',
+                        line=dict(color='#3B82F6', width=3, dash='dash'),
+                        showlegend=False,
+                        hoverinfo='skip'
+                    ))
+                val_fmt = f"${v26_mtd:,.2f}" if is_currency else f"{v26_mtd:,.0f}"
+                date_hint = f"进行中 · 截至 {mtd_end_str}" if mtd_end_str else "进行中"
+                fig.add_trace(go.Scatter(
+                    x=[mtd_label], y=[v26_mtd], mode='markers', name='当月实时 (MTD)',
+                    marker=dict(size=11, color='white', line=dict(width=3, color='#3B82F6')),
+                    hovertemplate=f"<b>{mtd_label}（{date_hint}）</b><br>{val_fmt}<extra></extra>"
+                ))
+
+        col_yoy_1, col_yoy_2 = st.columns(2)
         
         with col_yoy_1:
             st.markdown('<div class="soft-card" style="padding:16px 24px; margin-bottom:16px; border-radius:16px;"><div class="flex-center"><div class="icon-small bg-gray flex-center" style="margin-bottom:0;"><i class="fa-solid fa-chart-line"></i></div><span class="text-main" style="font-weight:700;">SEO 点击数据对比 (GSC 2026 vs 2025 YoY)</span></div></div>', unsafe_allow_html=True)
@@ -799,38 +799,34 @@ try:
             y_ks = ['点击(非品牌词非Blog非utm)', '点击(GSC)', '点击(Blog)']
             for i, tb in enumerate(y_tbs):
                 with tb:
-                    v25 = get_yoy_data(y_ks[i], 2025, True)
-                    v26 = get_yoy_data(y_ks[i], 2026, True)
+                    v25, _, _, _ = get_yoy_data(y_ks[i], 2025, True)
+                    v26_s, v26_m, m_idx, m_end = get_yoy_data(y_ks[i], 2026, True)
                     fy = go.Figure()
-                    if v25: fy.add_trace(go.Scatter(x=month_labels[:len(v25)], y=v25, mode='lines+markers', name='2025年', line=dict(color='#F59E0B', width=3, shape='spline'), marker=dict(size=10, color='#F59E0B', line=dict(width=2, color='white'))))
-                    if v26: fy.add_trace(go.Scatter(x=month_labels[:len(v26)], y=v26, mode='lines+markers', name='2026年', line=dict(color='#3B82F6', width=3, shape='spline'), marker=dict(size=10, color='#3B82F6', line=dict(width=2, color='white')), fill='tozeroy', fillcolor=hex_to_rgba('#3B82F6', 0.1)))
+                    add_yoy_traces(fy, v25, v26_s, v26_m, m_idx, is_currency=False, mtd_end_str=m_end)
                     fy.update_layout(**layout_yoy); fy.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fy.update_yaxes(showgrid=True, gridcolor='#F0F1F6')
                     st.plotly_chart(fy, use_container_width=True)
         with col_yoy_2:
             st.markdown('<div class="soft-card" style="padding:16px 24px; margin-bottom:16px; border-radius:16px;"><div class="flex-center"><div class="icon-small bg-gray flex-center" style="margin-bottom:0;"><i class="fa-solid fa-robot"></i></div><span class="text-main" style="font-weight:700;">GEO数据月度对比</span></div></div>', unsafe_allow_html=True)
             a_tbs = st.tabs(['GEO销售额（GA4）月度对比', 'GEO销售额（Superset）', 'GEO流量（GA4）月度对比'])
             with a_tbs[0]:
-                v25 = get_yoy_data('aiassistant销售额', 2025, False)
-                v26 = get_yoy_data('aiassistant销售额', 2026, False)
+                v25, _, _, _ = get_yoy_data('aiassistant销售额', 2025, False)
+                v26_s, v26_m, m_idx, m_end = get_yoy_data('aiassistant销售额', 2026, False)
                 fa1 = go.Figure()
-                if v25: fa1.add_trace(go.Scatter(x=month_labels[:len(v25)], y=v25, mode='lines+markers', name='2025年', line=dict(color='#F59E0B', width=3, shape='spline'), marker=dict(size=10, color='#F59E0B', line=dict(width=2, color='white'))))
-                if v26: fa1.add_trace(go.Scatter(x=month_labels[:len(v26)], y=v26, mode='lines+markers', name='2026年', line=dict(color='#3B82F6', width=3, shape='spline'), marker=dict(size=10, color='#3B82F6', line=dict(width=2, color='white')), fill='tozeroy', fillcolor=hex_to_rgba('#3B82F6', 0.1)))
+                add_yoy_traces(fa1, v25, v26_s, v26_m, m_idx, is_currency=True, mtd_end_str=m_end)
                 fa1.update_layout(**layout_yoy); fa1.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fa1.update_yaxes(showgrid=True, gridcolor='#F0F1F6', tickprefix="$")
                 st.plotly_chart(fa1, use_container_width=True)
             with a_tbs[1]:
-                v25 = get_geo_superset_yoy_data(2025)
-                v26 = get_geo_superset_yoy_data(2026)
+                v25, _, _, _ = get_geo_superset_yoy_data(2025)
+                v26_s, v26_m, m_idx, m_end = get_geo_superset_yoy_data(2026)
                 fa_sup = go.Figure()
-                if v25: fa_sup.add_trace(go.Scatter(x=month_labels[:len(v25)], y=v25, mode='lines+markers', name='2025年', line=dict(color='#F59E0B', width=3, shape='spline'), marker=dict(size=10, color='#F59E0B', line=dict(width=2, color='white'))))
-                if v26: fa_sup.add_trace(go.Scatter(x=month_labels[:len(v26)], y=v26, mode='lines+markers', name='2026年', line=dict(color='#3B82F6', width=3, shape='spline'), marker=dict(size=10, color='#3B82F6', line=dict(width=2, color='white')), fill='tozeroy', fillcolor=hex_to_rgba('#3B82F6', 0.1)))
+                add_yoy_traces(fa_sup, v25, v26_s, v26_m, m_idx, is_currency=True, mtd_end_str=m_end)
                 fa_sup.update_layout(**layout_yoy); fa_sup.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fa_sup.update_yaxes(showgrid=True, gridcolor='#F0F1F6', tickprefix="$")
                 st.plotly_chart(fa_sup, use_container_width=True)
             with a_tbs[2]:
-                v25 = get_yoy_data('aiassistant流量', 2025, False)
-                v26 = get_yoy_data('aiassistant流量', 2026, False)
+                v25, _, _, _ = get_yoy_data('aiassistant流量', 2025, False)
+                v26_s, v26_m, m_idx, m_end = get_yoy_data('aiassistant流量', 2026, False)
                 fa2 = go.Figure()
-                if v25: fa2.add_trace(go.Scatter(x=month_labels[:len(v25)], y=v25, mode='lines+markers', name='2025年', line=dict(color='#F59E0B', width=3, shape='spline'), marker=dict(size=10, color='#F59E0B', line=dict(width=2, color='white'))))
-                if v26: fa2.add_trace(go.Scatter(x=month_labels[:len(v26)], y=v26, mode='lines+markers', name='2026年', line=dict(color='#3B82F6', width=3, shape='spline'), marker=dict(size=10, color='#3B82F6', line=dict(width=2, color='white')), fill='tozeroy', fillcolor=hex_to_rgba('#3B82F6', 0.1)))
+                add_yoy_traces(fa2, v25, v26_s, v26_m, m_idx, is_currency=False, mtd_end_str=m_end)
                 fa2.update_layout(**layout_yoy); fa2.update_xaxes(showgrid=True, gridcolor='#F0F1F6'); fa2.update_yaxes(showgrid=True, gridcolor='#F0F1F6')
                 st.plotly_chart(fa2, use_container_width=True)
 
