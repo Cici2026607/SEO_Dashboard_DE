@@ -441,19 +441,81 @@ try:
         lm_geo_traffic = get_sum(['aiassistant流量'], lm_cols)
         ly_geo_traffic = get_sum(['aiassistant流量'], ly_cols)
 
-        prog_sales = min(mtd_sales / target_sales, 1.0) if target_sales > 0 else 0
-        prog_traffic = min(mtd_traffic / target_traffic, 1.0) if target_traffic > 0 else 0
+        prog_sales = (mtd_sales / target_sales) if target_sales > 0 else 0
+        prog_traffic = (mtd_traffic / target_traffic) if target_traffic > 0 else 0
         gap_sales = max(0, target_sales - mtd_sales)
         gap_traffic = max(0, target_traffic - mtd_traffic)
 
-        prog_geo_sales = min(mtd_geo_sales_superset / target_geo_sales, 1.0) if target_geo_sales > 0 else 0
-        prog_geo_traffic = min(mtd_geo_traffic / target_geo_traffic, 1.0) if target_geo_traffic > 0 else 0
+        prog_geo_sales = (mtd_geo_sales_superset / target_geo_sales) if target_geo_sales > 0 else 0
+        prog_geo_traffic = (mtd_geo_traffic / target_geo_traffic) if target_geo_traffic > 0 else 0
         gap_geo_sales = max(0, target_geo_sales - mtd_geo_sales_superset)
         gap_geo_traffic = max(0, target_geo_traffic - mtd_geo_traffic)
 
         st.markdown('<div class="flex-center" style="margin:20px 0;"><div class="icon-square bg-orange"><i class="fa-solid fa-bullseye"></i></div><h3 class="text-main" style="margin:0; font-size:22px;">Target Achievement (Monat)</h3></div>', unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
+            st.markdown(f"""
+<div class="soft-card">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-sack-dollar" style="color:#FF6475; margin-right:8px;"></i> Sales Progress (GA4 Data)</div>
+<div style="color: #FF6475; font-size: 14px; font-weight: 700;">Gap: $ {gap_sales:,.2f}</div>
+</div>
+<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
+<span class="text-main" style="font-size: 38px; font-weight: 700;">$ {mtd_sales:,.2f}</span>
+<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ $ {target_sales:,.2f}</span>
+</div>
+<div class="progress-track"><div class="progress-fill-red" style="width: {min(prog_sales*100, 100)}%;"></div><span class="rocket-icon">🎯</span></div>
+<div style="text-align: right; margin-top: 16px;"><span style="color: #FF6475; font-weight: 800; font-size: 18px;">{prog_sales*100:.1f}%</span></div>
+</div>
+""", unsafe_allow_html=True)
+        with col2:
+            st.markdown(f"""
+<div class="soft-card">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-users" style="color:#42D2E6; margin-right:8px;"></i> Traffic Progress</div>
+<div style="color: #42D2E6; font-size: 14px; font-weight: 700;">Gap: {gap_traffic:,.0f}</div>
+</div>
+<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
+<span class="text-main" style="font-size: 38px; font-weight: 700;">{mtd_traffic:,.0f}</span>
+<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ {target_traffic:,.0f}</span>
+</div>
+<div class="progress-track"><div class="progress-fill-blue" style="width: {min(prog_traffic*100, 100)}%;"></div><span class="rocket-icon">⚡</span></div>
+<div style="text-align: right; margin-top: 16px;"><span style="color: #42D2E6; font-weight: 800; font-size: 18px;">{prog_traffic*100:.1f}%</span></div>
+</div>
+""", unsafe_allow_html=True)
+
+        # --- GEO 销售额和流量完成情况 ---
+        col_g1, col_g2 = st.columns(2)
+        with col_g1:
+            st.markdown(f"""
+<div class="soft-card">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-robot" style="color:#8B5CF6; margin-right:8px;"></i> GEO Sales Progress (Superset Data) <span class="compare-date-str">{geo_curr_str}</span></div>
+<div style="color: #8B5CF6; font-size: 14px; font-weight: 700;">Gap: $ {gap_geo_sales:,.2f}</div>
+</div>
+<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
+<span class="text-main" style="font-size: 38px; font-weight: 700;">$ {mtd_geo_sales_superset:,.2f}</span>
+<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ $ {target_geo_sales:,.2f}</span>
+</div>
+<div class="progress-track"><div class="progress-fill-red" style="width: {min(prog_geo_sales*100, 100)}%; background: linear-gradient(90deg, #A78BFA 0%, #8B5CF6 100%); box-shadow: 0 6px 16px -4px rgba(139, 92, 246, 0.6);"></div><span class="rocket-icon">🤖</span></div>
+<div style="text-align: right; margin-top: 16px;"><span style="color: #8B5CF6; font-weight: 800; font-size: 18px;">{prog_geo_sales*100:.1f}%</span></div>
+</div>
+""", unsafe_allow_html=True)
+        with col_g2:
+            st.markdown(f"""
+<div class="soft-card">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="flex-center text-muted" style="font-size: 15px; font-weight: 500;"><i class="fa-solid fa-bolt" style="color:#10B981; margin-right:8px;"></i> GEO Traffic Progress (GA4 Data)</div>
+<div style="color: #10B981; font-size: 14px; font-weight: 700;">Gap: {gap_geo_traffic:,.0f}</div>
+</div>
+<div style="margin-bottom: 28px; display: flex; align-items: baseline;">
+<span class="text-main" style="font-size: 38px; font-weight: 700;">{mtd_geo_traffic:,.0f}</span>
+<span class="text-muted" style="font-size: 16px; margin-left: 8px;">/ {target_geo_traffic:,.0f}</span>
+</div>
+<div class="progress-track"><div class="progress-fill-blue" style="width: {min(prog_geo_traffic*100, 100)}%; background: linear-gradient(90deg, #34D399 0%, #10B981 100%); box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.6);"></div><span class="rocket-icon">🚀</span></div>
+<div style="text-align: right; margin-top: 16px;"><span style="color: #10B981; font-weight: 800; font-size: 18px;">{prog_geo_traffic*100:.1f}%</span></div>
+</div>
+""", unsafe_allow_html=True)
             st.markdown(f"""
 <div class="soft-card">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
